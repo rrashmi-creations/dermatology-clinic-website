@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dermatology-clinic
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/clinic.db
+    disk:
+      name: clinic-data
+      mountPath: /var/data
+      sizeGB: 1
