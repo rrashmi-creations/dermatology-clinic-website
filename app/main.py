@@ -125,6 +125,7 @@ def login_page(request: Request):
 @app.post("/admin/login")
 def login(request: Request, username: str=Form(...), password: str=Form(...)):
     if os.getenv("ADMIN_USERNAME") and os.getenv("ADMIN_PASSWORD") and username == os.getenv("ADMIN_USERNAME") and password == os.getenv("ADMIN_PASSWORD"):
+        request.session.clear()
         request.session["admin"] = True
         return RedirectResponse("/admin", status_code=303)
     return templates.TemplateResponse("login.html", {"request":request,"error":"Login details did not match."}, status_code=401)
