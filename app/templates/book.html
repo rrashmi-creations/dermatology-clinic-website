@@ -27,7 +27,7 @@
       </select>
     </label>
     <label>Preferred date
-      <input type="date" name="appointment_date" required>
+      <input type="date" name="appointment_date" required id="appointment-date">
     </label>
     <label>Preferred time
       <input name="preferred_time" placeholder="e.g. 11:30 AM" required>
@@ -41,4 +41,13 @@
   <div class="panel">Online booking will be available when the clinic publishes doctor profiles. Please contact the clinic directly.</div>
   {% endif %}
 </section>
+<script>
+  const appointmentDate = document.getElementById("appointment-date");
+  if (appointmentDate) {
+    const today = new Date();
+    const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString().split("T")[0];
+    appointmentDate.min = localDate;
+  }
+</script>
 {% endblock %}
