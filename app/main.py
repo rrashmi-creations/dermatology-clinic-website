@@ -12,7 +12,7 @@ DB_PATH = os.getenv("DATABASE_PATH", str(BASE.parent / "clinic.db"))
 Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Dermatology Clinic")
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET", "local-only-change-this-secret"))
+app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"], https_only=True, same_site="lax")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 
@@ -124,7 +124,7 @@ def login_page(request: Request):
 
 @app.post("/admin/login")
 def login(request: Request, username: str=Form(...), password: str=Form(...)):
-    if username == os.getenv("ADMIN_USERNAME","admin") and password == os.getenv("ADMIN_PASSWORD","ChangeMe123!"):
+    if os.getenv("ADMIN_USERNAME") and os.getenv("ADMIN_PASSWORD") and username == os.getenv("ADMIN_USERNAME") and password == os.getenv("ADMIN_PASSWORD"):
         request.session["admin"] = True
         return RedirectResponse("/admin", status_code=303)
     return templates.TemplateResponse("login.html", {"request":request,"error":"Login details did not match."}, status_code=401)
