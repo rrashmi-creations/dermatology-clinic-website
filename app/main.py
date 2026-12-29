@@ -104,14 +104,35 @@ def book_page(request: Request):
 def book_submit(request: Request, patient_name: str=Form(...), phone: str=Form(...),
                 email: str=Form(""), concern: str=Form(""), doctor_id: int=Form(...),
                 appointment_date: str=Form(...), preferred_time: str=Form(...)):
+
+    try:
+        requested_date = __import__("datetime").date.fromisoformat(appointment_date)
+    except ValueError:
+        raise HTTPException(400, "Please select a valid appointment date.")
+
+    if requested_date < __import__("datetime").date.today():
+        raise HTTPException(400, "Past dates are not allowed.")
+
+    if not patient_name.strip() or not phone.strip():
+        raise HTTPException(400, "Name and phone number are required.")
+
     with closing(db()) as con:
-        doctor = con.execute("SELECT id FROM doctors WHERE id=? AND active=1 AND published=1",(doctor_id,)).fetchone()
+        doctor = con.execute(
+            "SELECT id FROM doctors WHERE id=? AND active=1 AND published=1",
+            (doctor_id,)
+        ).fetchone()
+
         if not doctor:
             raise HTTPException(400, "Please select an available published doctor.")
-        con.execute("""INSERT INTO appointments(patient_name,phone,email,concern,doctor_id,appointment_date,preferred_time)
-                       VALUES(?,?,?,?,?,?,?)""",
-                    (patient_name.strip(),phone.strip(),email.strip(),concern.strip(),doctor_id,appointment_date,preferred_time))
+
+        con.execute("""INSERT INTO appointments
+            (patient_name,phone,email,concern,doctor_id,appointment_date,preferred_time)
+            VALUES(?,?,?,?,?,?,?)""",
+            (patient_name.strip(), phone.strip(), email.strip(),
+             concern.strip(), doctor_id, appointment_date, preferred_time))
+
         con.commit()
+
     return RedirectResponse("/booking-received", status_code=303)
 
 @app.get("/booking-received", response_class=HTMLResponse)
