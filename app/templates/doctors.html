@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors{% endblock %}
+
+{% block content %}
+<section class="admin-head">
+  <div>
+    <span class="eyebrow">ADMIN ONLY</span>
+    <h1>Doctors & Availability</h1>
+    <p>Manage doctor profiles, schedules and public visibility.</p>
+  </div>
+
+  <a class="btn" href="/admin/doctors/new">+ Add Doctor</a>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Doctor</th>
+        <th>Consultation Fee</th>
+        <th>Weekly Availability</th>
+        <th>Visibility</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for d in doctors %}
+      <tr>
+        <td>
+          <b>{{ d.name }}</b>
+          <small>{{ d.qualification }}</small>
+        </td>
+
+        <td>{{ d.fee or 'Not set' }}</td>
+
+        <td>
+          {% for day, hour in d.hours.items() %}
+          <small>{{ day }}: {{ hour }}</small>
+          {% else %}
+          <small>Schedule not added</small>
+          {% endfor %}
+        </td>
+
+        <td>
+          {{ 'Published' if d.published else 'Hidden' }}
+          <small>{{ 'Active' if d.active else 'Inactive' }}</small>
+        </td>
+
+        <td>
+          <a class="text-link" href="/admin/doctors/{{ d.id }}/edit">Edit</a>
+
+          <form method="post"
+                action="/admin/doctors/{{ d.id }}/delete"
+                onsubmit="return confirm('Are you sure you want to delete this doctor?')"
+                class="inline">
+            <button type="submit" class="danger-link">Delete</button>
+          </form>
+        </td>
+      </tr>
+
+      {% else %}
+      <tr>
+        <td colspan="5">
+          No doctors added yet. Click “Add Doctor” to create the first profile.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p>
+  <a class="text-link" href="/admin">← Back to Dashboard</a>
+</p>
+{% endblock %}
