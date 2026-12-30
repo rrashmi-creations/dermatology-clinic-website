@@ -1,9 +1,0 @@
-
-{% extends "base.html" %}{% block title %}Appointment request{% endblock %}{% block content %}
-<section class="form-wrap"><span class="eyebrow">APPOINTMENTS</span><h1>Request a consultation</h1><p class="muted">Your request is not confirmed until the clinic contacts you.</p>
-{% if doctors %}<form method="post" action="/book" class="panel">
-<label>Your name<input name="patient_name" required maxlength="100"></label><label>Phone number<input name="phone" required type="tel" maxlength="20"></label>
-<label>Email (optional)<input name="email" type="email"></label><label>Select doctor<select name="doctor_id" required><option value="">Choose a doctor</option>{% for d in doctors %}<option value="{{d.id}}">{{d.name}} — {{d.qualification}}{% if d.fee %} · Fee {{d.fee}}{% endif %}</option>{% endfor %}</select></label>
-<label>Preferred date<input type="date" name="appointment_date" required></label><label>Preferred time<input name="preferred_time" placeholder="e.g. 11:30 AM" required></label>
-<label>Brief concern (optional)<textarea name="concern" rows="3" placeholder="Keep this brief; please do not share sensitive medical records here."></textarea></label><button class="btn" type="submit">Send appointment request</button></form>
-{% else %}<div class="panel">Online booking will be available when the clinic publishes doctor profiles. Please contact the clinic directly.</div>{% endif %}</section>{% endblock %}
